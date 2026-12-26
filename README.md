@@ -4,7 +4,7 @@ A car racing game for kids and adults that runs in the browser, on a phone or a 
 
 ![Four moments in Sunlap](picture.png)
 
-Open `sunlap.html` in any browser to play. It is one file and needs nothing else.
+Play it at [utsabpant.com/car-race](https://utsabpant.com/car-race/), or open `sunlap.html` in any browser. It is one file and needs nothing else.
 
 ## Ways to play
 

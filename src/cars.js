@@ -48,12 +48,12 @@ export function carMesh(id, k) {
   if (L.wing) { for (const s of [-.6, .6]) m.box(s, .98, -1.86, .08, .34, .2, L.trim); m.box(0, 1.3, -1.92, 1.84, .06, .42, P); for (const s of [-.92, .92]) m.box(s, 1.2, -1.92, .05, .24, .5, L.trim); }
   if (L.tall) { m.box(0, 1.42, -2.1, 1.36, .52, .06, GLASS); m.box(0, 2.18, -.5, 1.3, .1, 1.9, '#d79a57'); for (const z of [-1.2, 0]) m.box(0, 2.14, z, 1.5, .06, .1, '#5b4630'); m.ball(.2, 2.38, -.7, .42, .2, .72, '#ff7a59', { d: 1 }); }
   if (L.round) { for (const s of [-1, 1]) m.ball(s * .98, 1.12, .62, .12, .1, .08, P, { d: 1 }); m.drum(.5, 1.6, -.6, .015, .01, .8, '#444c55', 4); m.ball(.5, 2.42, -.6, .09, .09, .09, '#ffd23f', { d: 1 }); }
-  else for (const s of [-1, 1]) m.box(s * (L.body[3][1] - .08), L.body[3][3] - .02, .55, .3, .06, .06, '#20262c').ball(s * (L.body[3][1] + .06), L.body[3][3] + .1, .55, .13, .1, .09, L.two || P, { d: 1 });
+  else for (const s of [-1, 1]) m.box(s * (L.body[3][1] - .16), L.body[3][3] - .16, .55, .07, .26, .07, '#20262c').ball(s * (L.body[3][1] - .1), L.body[3][3] + .13, .55, .13, .1, .09, L.two || P, { d: 1 });
     return m;
 }
 // dark hollow behind the wheel, with a flared arch over it
 function arch(m, s, tr, z, r, w, c) {
-  const x = s * (tr - w * .2), R = r * 1.2, y = r; for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, b = (i + 1) / 14 * TAU; m.tri([x, y, z], [x, y + Math.sin(a) * R, z + Math.cos(a) * R], [x, y + Math.sin(b) * R, z + Math.cos(b) * R], '#14181c'); }
+  const x = s * (tr - w * .2), R = r * 1.2, y = r; for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, b = (i + 1) / 14 * TAU; const q = (e) => [x, Math.max(.16, y + Math.sin(e) * R), z + Math.cos(e) * R]; m.tri([x, y, z], q(a), q(b), '#14181c'); }
   const x0 = s * (tr - w * .9), x1 = s * (tr + w / 2 + .035), n = 12, p = (x, a, q) => [x, y + Math.sin(a) * q, z + Math.cos(a) * q], u = (a) => [0, Math.sin(a), Math.cos(a)], v = (a) => { const e = u(a); return [s * .6, e[1] * .8, e[2] * .8]; };
   for (let i = 0; i < n; i++) { const a = -.12 + i / n * (Math.PI + .24), b = -.12 + (i + 1) / n * (Math.PI + .24); m.quad(p(x0, a, R * 1.07), p(x0, b, R * 1.07), p(x1, b, R * 1.05), p(x1, a, R * 1.05), c, 0, [u(a), u(b), v(b), v(a)]); m.quad(p(x1, a, R * 1.05), p(x1, b, R * 1.05), p(x1, b, R * .92), p(x1, a, R * .92), c); }
 }
