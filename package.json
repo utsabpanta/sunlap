@@ -1,0 +1,9 @@
+{
+  "name": "sunlap",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sunlap, a car racing game for the browser where every race runs from sunrise to night",
+  "scripts": { "build": "node build.mjs", "test": "node tests/sim.test.js && node tests/page.test.js" },
+  "devDependencies": { "@fontsource/barlow": "^5.0.0", "@fontsource/barlow-condensed": "^5.0.0", "@napi-rs/canvas": "^0.1.0", "esbuild": "^0.25.0", "jsdom": "^26.0.0" }
+}

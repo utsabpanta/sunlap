@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sunlap</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Sunlap is a free car racing game for kids and adults. Every race runs from sunrise to night. Play on a phone or a computer.">
+<meta name="theme-color" content="#12355b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312355b'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ffcf33'/%3E%3Cg stroke='%23ffcf33' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M16 3.5v2M16 26.500v2M3.5 16h2M26.5 16h2M7.2 7.200l1.4 1.400M23.4 23.400l1.4 1.400M7.2 24.800l1.4-1.400M23.4 8.600l1.4-1.4'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+/*FONTS*/
+:root{--navy:#12355b;--teal:#0b5d6b;--sun:#ffcf33;--white:#fffdf4;--ink:#14202b;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--navy);color:var(--white);font:600 18px/1.35 "Barlow",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{pointer-events:none}
+h1,h2,h3,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-style:italic;line-height:.95}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible+.f{outline:4px solid #fff;outline-offset:3px}
+
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;padding:calc(18px + var(--st)) calc(4vw + 14px + var(--sr)) calc(18px + var(--sb)) calc(4vw + 14px + var(--sl));overflow-y:auto;overscroll-behavior:contain}
+.screen>*{flex:none}
+/* a panel looks like a road sign: flat colour, white line set in from the edge */
+.sign{position:relative;background:var(--teal);border-radius:20px;padding:24px;width:min(460px,100%);box-shadow:0 14px 40px rgba(6,18,34,.35)}
+.sign::before{content:"";position:absolute;inset:6px;border:3px solid var(--white);border-radius:15px;pointer-events:none}
+.sign h2{font-size:42px}
+.sign p{margin-top:6px}
+.go{display:block;width:100%;min-height:60px;padding:10px 20px;border-radius:13px;background:var(--sun);color:var(--ink);font:italic 800 30px/1 "Barlow Condensed","Arial Narrow",sans-serif;box-shadow:0 5px 0 #b98a00;text-align:center}
+.go:hover{background:#ffdb63}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #b98a00}
+.alt{display:block;width:100%;min-height:52px;padding:8px 16px;border-radius:13px;background:var(--white);color:var(--ink);font:italic 700 24px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-align:center}
+.alt:hover{background:#e3edf1}
+.row{display:flex;gap:10px;margin-top:12px}
+.row>*{flex:1}
+.back{align-self:flex-start;min-height:44px;padding:4px 14px 4px 0;font:italic 700 24px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-shadow:0 2px 8px rgba(6,18,34,.6)}
+.back::before{content:"";display:inline-block;width:11px;height:11px;border:solid currentColor;border-width:0 0 4px 4px;transform:rotate(45deg);margin:0 10px 2px 4px}
+
+#title{align-items:flex-start}
+#logo{position:relative;margin-bottom:20px;text-shadow:0 5px 0 rgba(9,26,46,.55),0 10px 40px rgba(9,26,46,.4)}
+#logo h1{font-size:clamp(92px,17vw,190px);letter-spacing:-.02em;line-height:1.02;position:relative;padding-right:.08em}
+#logo svg{position:absolute;width:clamp(100px,17vw,190px);left:clamp(190px,36vw,398px);top:clamp(-46px,-4vw,-30px)}
+#logo p{position:relative;font-size:clamp(18px,2vw,23px);margin-top:14px;text-shadow:0 2px 10px rgba(9,26,46,.8)}
+#title .menu{width:min(400px,100%)}
+#title .menu .row{margin-top:12px}
+.corner{position:fixed;right:calc(14px + var(--sr));top:calc(12px + var(--st));display:flex;gap:8px;z-index:5}
+.chip{min-width:48px;height:48px;padding:0 12px;border-radius:13px;background:rgba(12,34,60,.72);display:grid;place-items:center}
+.chip:hover{background:rgba(12,34,60,.92)}
+.chip svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.chip[aria-pressed=false] .wave{display:none}
+.chip[aria-pressed=true] .off{display:none}
+
+#garage{justify-content:space-between}
+#garage .sign{margin-top:auto}
+.pick{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pick button{flex:none;width:60px;height:60px;border-radius:13px;background:var(--white);display:grid;place-items:center}
+.pick button:hover{background:#e3edf1}
+.pick svg{width:26px;fill:var(--ink)}
+.pick div{text-align:center}
+.pick h2{font-size:46px}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin-top:14px;align-items:center;font-size:17px}
+.bars i{display:block;height:12px;border-radius:6px;background:rgba(255,255,255,.22);overflow:hidden}
+.bars b{display:block;height:100%;border-radius:6px;background:var(--sun);transition:width .2s}
+fieldset{border:0;padding:0;margin-top:14px}
+legend{font:italic 700 24px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin-bottom:8px;padding:0}
+.opts{display:flex;gap:8px}
+.opts label{flex:1;position:relative;cursor:pointer;display:flex}
+.opts input{position:absolute;opacity:0;inset:0}
+.opts .f{flex:1;border-radius:13px;padding:10px 12px;min-height:52px;background:rgba(4,34,44,.55);display:flex;flex-direction:column;justify-content:center;font-size:15px;line-height:1.25}
+.opts b{font:italic 800 24px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.opts b+span{margin-top:3px}
+.opts input:checked+.f{background:var(--sun);color:var(--ink)}
+.sign .go{margin-top:16px}
+
+#tracks{justify-content:flex-start;background:rgba(9,26,46,.5)}
+#tracks>.back{margin-top:auto}
+#tracks>h2{font-size:clamp(38px,5vw,56px);text-shadow:0 3px 14px rgba(9,26,46,.7);margin:4px 0 12px}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(208px,1fr));gap:12px;width:100%;max-width:1240px;padding:0;list-style:none}
+#list button{position:relative;width:100%;height:100%;text-align:left;background:var(--teal);border-radius:17px;padding:14px 16px 15px;display:grid;grid-template-rows:auto auto auto 1fr;gap:2px;color:var(--white)}
+#list button::before{content:"";position:absolute;inset:5px;border:2.5px solid rgba(255,253,244,.85);border-radius:13px;pointer-events:none}
+#list button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+#list button[aria-pressed=true]::before{border-color:var(--ink)}
+#list svg{width:100%;height:112px;margin-bottom:4px}
+#list h3{font-size:29px}
+#list span{font-size:15.500px;line-height:1.3}
+#list em{align-self:end;font-style:normal;font-size:15.500px;margin-top:6px}
+#foot{display:flex;gap:14px;align-items:flex-end;width:100%;max-width:1240px;margin:14px 0 auto;flex-wrap:wrap}
+#foot fieldset{margin:0;flex:1 1 330px;background:rgba(12,34,60,.72);border-radius:17px;padding:12px 14px 14px}
+#foot .f{align-items:center;background:rgba(255,255,255,.14)}
+#foot input:checked+.f{background:var(--sun)}
+#foot .go{flex:1 1 260px;width:auto;margin-bottom:5px;min-height:72px;font-size:36px}
+
+#results,#pause{align-items:center;background:rgba(9,26,46,.28)}
+#results ol{list-style:none;padding:0;margin-top:12px}
+#results li{display:grid;grid-template-columns:34px 1fr auto auto;gap:10px;align-items:center;padding:5px 12px;border-radius:10px;font-size:18px}
+#results li b{font:italic 800 24px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+#results li.me{background:var(--sun);color:var(--ink)}
+#results li span:nth-child(3){font-variant-numeric:tabular-nums}
+#results li span:nth-child(4){min-width:52px;text-align:right}
+#note{font-size:19px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin-top:12px;font-size:17px}
+dt{font:italic 700 21px/1.25 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--sun)}
+#pause .row{margin-top:10px}
+
+#touch{position:fixed;inset:0;pointer-events:none;touch-action:none}
+#touch>*{position:absolute;pointer-events:auto;touch-action:none;color:var(--white)}
+#pad{left:calc(14px + var(--sl));bottom:calc(16px + var(--sb));width:min(46vw,232px);height:118px;border-radius:26px;background:rgba(9,26,46,.42);border:3px solid rgba(255,253,244,.6);display:flex;justify-content:space-between;align-items:center;padding:0 24px}
+#pad svg{width:50px;fill:var(--white);opacity:.85;pointer-events:none}
+#pad[data-d="-1"] svg:first-child,#pad[data-d="1"] svg:last-child{fill:var(--sun);opacity:1}
+.round{border-radius:50%;background:rgba(9,26,46,.42);border:3px solid rgba(255,253,244,.6);font:italic 800 23px/1 "Barlow Condensed","Arial Narrow",sans-serif;display:grid;place-items:center}
+.round.on{background:var(--sun);color:var(--ink)}
+#bb{right:calc(16px + var(--sr));bottom:calc(18px + var(--sb));width:112px;height:112px;font-size:27px}
+#bb.full{background:rgba(255,207,51,.92);color:var(--ink);border-color:#fff}
+#bd{right:calc(136px + var(--sr));bottom:calc(14px + var(--sb));width:88px;height:88px}
+#bs{right:calc(26px + var(--sr));bottom:calc(140px + var(--sb));width:74px;height:74px;font-size:20px}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--navy);gap:14px}
+#load h2{font-size:44px}
+@media(orientation:portrait){#bd{right:calc(22px + var(--sr));bottom:calc(142px + var(--sb))}#bs{right:calc(122px + var(--sr));bottom:calc(152px + var(--sb))}#title{justify-content:space-between;padding-top:calc(110px + var(--st));padding-bottom:calc(34px + var(--sb))}#logo h1{font-size:29vw}#logo svg{width:32vw;left:60vw;top:-15vw}#title .menu{width:100%;max-width:460px}.sign{width:100%;max-width:520px}}
+@media(max-height:560px) and (orientation:landscape){body{font-size:16px}.screen{padding-top:calc(10px + var(--st));padding-bottom:calc(10px + var(--sb))}#logo{margin-bottom:12px}#logo h1{font-size:92px}#logo svg{width:96px;left:204px;top:-22px}#logo p{margin-top:6px;font-size:17px}.go{min-height:52px;font-size:27px}.alt{min-height:46px;font-size:22px}.sign{padding:18px 20px}.sign h2,.pick h2{font-size:34px}.bars{gap:3px 12px;margin-top:6px;font-size:15px}fieldset{margin-top:8px}legend{margin-bottom:5px;font-size:21px}.opts .f{min-height:44px;padding:6px 10px;font-size:14px}.opts b{font-size:21px}.pick button{width:50px;height:50px}#garage .sign .go{margin-top:10px}#garage{padding-top:calc(4px + var(--st))}#list svg{height:66px}#list button{padding:10px 14px}#list{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}#list h3{font-size:22px}#list span,#list em{font-size:14px}#tracks>h2{font-size:32px;margin:0 0 6px}#foot{flex-wrap:nowrap;margin-top:8px}#foot fieldset{padding:8px 10px 10px}#foot .go{min-height:62px;font-size:30px}#results .sign,#pause .sign{width:min(620px,100%)}#results li{padding:2px 12px;font-size:16px}}
+@media(max-width:520px) and (orientation:portrait){#list{grid-template-columns:1fr;gap:9px}#list button{grid-template-columns:96px 1fr;grid-template-rows:auto auto auto;column-gap:14px;align-content:center;padding:11px 16px}#list svg{grid-row:1/4;height:84px;margin:0}#list em{margin-top:2px}#foot{position:sticky;bottom:calc(-18px - var(--sb));background:var(--navy);margin:14px calc(-4vw - 14px) calc(-18px - var(--sb));width:auto;max-width:none;padding:12px calc(4vw + 14px) calc(16px + var(--sb));gap:12px}#foot fieldset{background:none;padding:0;flex-basis:100%}#foot .go{min-height:60px;font-size:32px;flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="The race"></canvas>
+<canvas id="hud" aria-hidden="true"></canvas>
+
+<main>
+<section class="screen" id="title" hidden>
+  <div id="logo">
+    <svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="24" fill="#ffcf33"/><g fill="#ffcf33"><!--RAYS--></g></svg>
+    <h1>Sunlap</h1>
+    <p>Every race runs from sunrise to night.</p>
+  </div>
+  <div class="menu">
+    <button class="go" data-mode="race">Race</button>
+    <div class="row"><button class="alt" data-mode="cup">Five-race cup</button><button class="alt" data-mode="trial">Time trial</button></div>
+    <div class="row" id="two"><button class="alt" data-mode="duo">Two players, one screen</button></div>
+  </div>
+</section>
+
+<section class="screen" id="garage" hidden>
+  <button class="back" data-back>Back</button>
+  <div class="sign">
+    <div class="pick"><button id="prev" aria-label="Previous car"><svg viewBox="0 0 20 24"><path d="M17 1v22L1 12z"/></svg></button><div aria-live="polite"><h2 id="cname">Marigold</h2><p id="cnote">Good at everything</p></div><button id="nextcar" aria-label="Next car"><svg viewBox="0 0 20 24"><path d="M3 1v22l16-11z"/></svg></button></div>
+    <div class="bars"><span>Top speed</span><i><b id="s0"></b></i><span>Pull away</span><i><b id="s1"></b></i><span>Steering</span><i><b id="s2"></b></i></div>
+    <fieldset><legend id="who">How do you want to drive?</legend><div class="opts">
+      <label><input type="radio" name="drive" value="easy" id="easy"><span class="f"><b>Easy</b><span>The car keeps to the road. You steer and boost.</span></span></label>
+      <label><input type="radio" name="drive" value="full" id="full"><span class="f"><b>Full control</b><span>You steer, brake and slide.</span></span></label>
+    </div></fieldset>
+    <button class="go" id="carok">Choose a track</button>
+  </div>
+</section>
+
+<section class="screen" id="tracks" hidden>
+  <button class="back" data-back>Back</button>
+  <h2 id="thead">Choose a track</h2>
+  <ul id="list"></ul>
+  <div id="foot">
+    <fieldset id="paces"><legend>How fast are the others?</legend><div class="opts">
+      <label><input type="radio" name="pace" value="gentle" id="pg"><span class="f"><b>Gentle</b></span></label><label><input type="radio" name="pace" value="quick" id="pq"><span class="f"><b>Quick</b></span></label><label><input type="radio" name="pace" value="fierce" id="pf"><span class="f"><b>Fierce</b></span></label>
+    </div></fieldset>
+    <button class="go" id="start">Start</button>
+  </div>
+</section>
+
+<section class="screen" id="results" hidden>
+  <div class="sign"><h2 id="rhead" aria-live="polite">You won!</h2><p id="note"></p><ol id="rlist"></ol>
+    <button class="go" id="again">Race again</button>
+    <div class="row"><button class="alt" id="other">Other tracks</button><button class="alt" data-home>Main menu</button></div></div>
+</section>
+
+<section class="screen" id="pause" hidden>
+  <div class="sign"><h2>Paused</h2><dl id="keys"></dl>
+    <button class="go" id="resume">Keep going</button>
+    <div class="row"><button class="alt" id="restart">Start again</button><button class="alt" data-home>Main menu</button></div></div>
+</section>
+</main>
+
+<div id="touch" hidden>
+  <button id="pad" aria-label="Steer: press the left or right side"><svg viewBox="0 0 20 24"><path d="M17 1v22L1 12z"/></svg><svg viewBox="0 0 20 24"><path d="M3 1v22l16-11z"/></svg></button>
+  <button class="round" id="bs">Brake</button><button class="round" id="bd">Slide</button><button class="round" id="bb">Boost</button>
+</div>
+<div class="corner">
+  <button class="chip" id="snd" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 19V5L7.5 9.500z"/><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+  <button class="chip" id="mus" aria-pressed="true" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="off" d="M3 3l18 18"/></svg></button>
+  <button class="chip" id="stop" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14"/></svg></button>
+</div>
+<div id="load"><h2 id="lhead">Sunlap</h2><p id="lnote">Getting the road ready</p></div>
+<script>/*CODE*/</script>
+</body>
+</html>
